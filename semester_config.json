@@ -1,0 +1,130 @@
+{
+  "semester": "Neues Semester",
+  "holdout_unlock_date": "2027-07-20",
+  "max_bloecke_pro_tag": 3,
+  "milestones": [
+    {
+      "date": "2027-07-20",
+      "title": "Start Vollzeit-Generalproben",
+      "desc": "Freigabe der zurückgehaltenen Holdout-Altklausuren",
+      "kind": "phase"
+    }
+  ],
+  "wochenplan": [
+    {
+      "bis": "2027-07-11",
+      "neue_themen": 4,
+      "wiederholungen": 1,
+      "klausuren": 1,
+      "nacharbeiten": 1
+    },
+    {
+      "bis": "2027-07-25",
+      "neue_themen": 2,
+      "wiederholungen": 1,
+      "klausuren": 2,
+      "nacharbeiten": 2
+    },
+    {
+      "bis": "2027-08-20",
+      "neue_themen": 1,
+      "wiederholungen": 0,
+      "klausuren": 2,
+      "nacharbeiten": 2
+    }
+  ],
+  "modules": [
+    {
+      "code": "MOD1",
+      "short": "ModulA",
+      "folder": "MOD1_ModulA",
+      "name": "Beispielmodul 1 (bitte in semester_config.json anpassen)",
+      "exam_date": "2027-08-15",
+      "exam_points": 50,
+      "exam_minutes": 60,
+      "has_glossar": true,
+      "parts": [],
+      "holdout_exams": [],
+      "zielprofil": null,
+      "ziel_pct": null,
+      "ziel_note": null,
+      "ziel_quelle": "beim `Aufbauen` festlegen: Zielprofil 1/2/3 laut kommandos/zielprofile.md (Entscheidung des Nutzers)"
+    },
+    {
+      "code": "MOD2",
+      "short": "ModulB",
+      "folder": "MOD2_ModulB",
+      "name": "Beispielmodul 2 (bitte in semester_config.json anpassen)",
+      "exam_date": "2027-08-20",
+      "exam_points": 100,
+      "exam_minutes": 120,
+      "has_glossar": false,
+      "parts": [
+        {
+          "column": "Teil A",
+          "label": "Teil A",
+          "hurdle_pct": 40
+        },
+        {
+          "column": "Teil B",
+          "label": "Teil B",
+          "hurdle_pct": 40
+        }
+      ],
+      "holdout_exams": [],
+      "zielprofil": null,
+      "ziel_pct": null,
+      "ziel_note": null,
+      "ziel_quelle": "beim `Aufbauen` festlegen: Zielprofil 1/2/3 laut kommandos/zielprofile.md (Entscheidung des Nutzers)"
+    }
+  ],
+  "notenschluessel": {
+    "stufen_ab_pct": [
+      [
+        95,
+        "1,0"
+      ],
+      [
+        90,
+        "1,3"
+      ],
+      [
+        85,
+        "1,7"
+      ],
+      [
+        80,
+        "2,0"
+      ],
+      [
+        75,
+        "2,3"
+      ],
+      [
+        70,
+        "2,7"
+      ],
+      [
+        65,
+        "3,0"
+      ],
+      [
+        60,
+        "3,3"
+      ],
+      [
+        55,
+        "3,7"
+      ],
+      [
+        50,
+        "4,0"
+      ],
+      [
+        0,
+        "5,0"
+      ]
+    ],
+    "quelle": "Notenschlüssel der FernUni (Prozentpunkte → Note); für die eigene Prüfungsordnung prüfen"
+  }
+}

@@ -1,0 +1,109 @@
+# Start hier: in 5 Schritten zum ersten Lernblock
+
+Der Trainer ist ein Ordner, in dem eine KI mit dir für deine Klausuren übt. Sie liest deine Skripte und Altklausuren, baut Übungsblätter als PDF, korrigiert deine Lösungen und plant deine Wochen.
+
+**Wichtig:** Die KI muss Dateien in diesem Ordner lesen, schreiben und Programme starten dürfen. Ein normaler Chat im Browser reicht dafür nicht.
+
+---
+
+## Schritt 1: Programme installieren (einmalig)
+
+Du brauchst **Python 3.10 oder neuer**, **Git** und **Pango** (für die PDFs).
+
+### Windows 10/11
+1. **Python:** „Python Install Manager“ aus dem Microsoft Store installieren. Alternativ von <https://www.python.org/downloads/>.
+2. **Git:** von <https://git-scm.com/download/win>, alle Vorgaben übernehmen.
+3. **Pango:** MSYS2 von <https://www.msys2.org> installieren und den Standardpfad `C:\msys64` lassen. Danach im Startmenü **„MSYS2 UCRT64“** öffnen und eingeben:
+   ```
+   pacman -S mingw-w64-ucrt-x86_64-pango
+   ```
+
+### macOS
+Zuerst Homebrew von <https://brew.sh> installieren, dann im Terminal:
+```bash
+brew install python git pango
+```
+
+### Linux (Ubuntu/Debian)
+```bash
+sudo apt install python3-venv python3-pip git libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0
+```
+
+---
+
+## Schritt 2: Ordner entpacken und einrichten
+
+1. ZIP herunterladen (auf GitHub: grüner Knopf **Code** → **Download ZIP**), entpacken und den Ordner nach deinem Semester benennen, z. B. `fernuni_trainer_SS27`. Am besten **nicht** in OneDrive, iCloud oder Dropbox ablegen, denn die Synchronisierung kann Git und `.venv` stören.
+2. Einrichtung starten:
+   - **Windows:** `einrichten_windows.bat` doppelklicken. Warnt Windows vor einer unbekannten Datei, liegt das daran, dass sie aus dem Internet oder einer Mail kommt.
+   - **macOS/Linux:** Terminal im Ordner öffnen und eingeben:
+     ```bash
+     python3 einrichten.py
+     ```
+3. Am Ende steht **„FERTIG!“** oder eine Liste, was noch fehlt. Du kannst die Einrichtung beliebig oft wiederholen.
+
+---
+
+## Schritt 3: Unterlagen ablegen
+
+Lege Skripte, Altklausuren und Einsendearbeiten in **`01_EINGANG_PDFs/`**. **Altklausuren nicht vorher durchlesen:** Die KI legt ein bis zwei davon ungeöffnet als Generalprobe zurück.
+
+Die KI schickt gelesene Inhalte an ihren Anbieter. Prüfe deshalb, ob du die Unterlagen dort hochladen darfst, und schalte in den Einstellungen möglichst ab, dass deine Daten zum Training genutzt werden.
+
+---
+
+## Schritt 4: Ordner in deiner KI öffnen
+
+Du brauchst nur **eine** davon, dazu ein Konto beim Anbieter. Je nach Anbieter ist ein Abo nötig oder die Nutzung begrenzt.
+
+| KI | Herunterladen | Liest automatisch |
+| :--- | :--- | :--- |
+| **Claude Code** (in der Claude-Desktop-App) | <https://claude.com/download> | `CLAUDE.md` |
+| **Codex** (ChatGPT) | <https://developers.openai.com/codex> | `AGENTS.md` |
+| **Google Antigravity** (Nachfolger der Gemini CLI) | <https://antigravity.google/download> | `GEMINI.md` |
+| **Cursor** | <https://cursor.com/download> | `AGENTS.md` |
+| **GitHub Copilot** in VS Code | <https://code.visualstudio.com/download> | `AGENTS.md` |
+
+Installieren, anmelden und dann **diesen Ordner** als Projekt öffnen, nicht einen darüber oder darunter. Bei Cursor und Copilot im Chat den Agent-Modus wählen.
+
+Alle drei Dateien führen zu denselben Regeln in `GEMINI.md`. Du kannst die KI also später wechseln.
+
+**Andere KI, oder sie kennt die Regeln nicht?** Schreib als erste Nachricht:
+> Lies zuerst vollständig `GEMINI.md` in diesem Ordner und halte dich daran. Lies bei jedem Kommando die passende Datei in `kommandos/`.
+
+Für die Korrektur handschriftlicher Lösungen muss die KI Bilder oder PDFs lesen können.
+
+---
+
+## Schritt 5: Loslegen
+
+Schreib in den Chat:
+
+> **`Aufbauen`**
+
+Die KI fragt nach Klausurterminen, Punkten, deinem Ziel (1 = Note 1,x · 2 = Note 2,x · 3 = sicher bestehen) und deiner Zeit pro Woche. Danach baut sie Themenliste, Reihenfolge und Wochenplan. Erlaube ihr dabei, Dateien zu ändern und Befehle im Ordner auszuführen.
+
+So läuft es danach:
+
+| Wann | Du schreibst | Was passiert |
+| :--- | :--- | :--- |
+| Kapitel gelesen | `Gelesen <Modul> <Kapitel>` | drei kurze Kontrollfragen |
+| Thema üben | `Neues Thema` | Übungsblatt als PDF mit Erklärung |
+| Blatt fertig | `Korrigieren` | vorher Scan oder Foto als `abgabe.pdf` bzw. `abgabe_1.jpg` in den Ordner des Blatts legen |
+| 2–3 Tage später | `Wiederholung` | kurzer Test, ab 60 % ist das Thema frei für Klausuren |
+| Themen sind frei | `Neue Klausur` | Übungsklausur mit 45 Minuten |
+| sonntags | `Sonntags-Loop` | Bilanz und Plan für die nächste Woche |
+| du weißt nicht weiter | `Status` oder `Semesterstart` | Stand und nächster Schritt |
+
+---
+
+## Wenn etwas klemmt
+
+| Problem | Lösung |
+| :--- | :--- |
+| „Python 3.10 oder neuer wird gebraucht“ | neueres Python installieren (Schritt 1), Einrichtung neu starten |
+| PDFs lassen sich nicht bauen, „cannot load library“ | Pango fehlt (Schritt 1). Unter Windows prüfen, ob es den Ordner `C:\msys64\ucrt64\bin` gibt |
+| `.venv` geht nach dem Verschieben oder Umbenennen des Ordners nicht mehr | Ordner `.venv` löschen, Einrichtung neu starten |
+| Commit wird blockiert | gewollt: Die Prüfung hat einen Fehler gefunden. Schreib der KI: „Zeig mir die Meldung und behebe die Ursache.“ |
+
+Sonst hilft dir auch die KI: Fehlermeldung kopieren und in den Chat einfügen.

@@ -1,0 +1,50 @@
+.venv/
+__pycache__/
+*.pyc
+_archiv/
+
+# Drop-in-Eingangsordner (urheberrechtlich geschützte PDFs/Dateien nie in Git)
+01_EINGANG_PDFs/**/*.pdf
+01_EINGANG_PDFs/**/*.docx
+01_EINGANG_PDFs/**/*.xlsx
+01_EINGANG_PDFs/**/*.pptx
+01_EINGANG_PDFs/**/*.html
+01_EINGANG_PDFs/**/*.zip
+01_EINGANG_PDFs/**/*.jpg
+01_EINGANG_PDFs/**/*.jpeg
+01_EINGANG_PDFs/**/*.png
+
+# Große Quellen & Skripte (urheberrechtlich geschützt / groß)
+*/04_quellen/**/*.pdf
+*/04_quellen/**/*.xlsx
+*/04_quellen/**/*.docx
+*/04_quellen/**/*.pptx
+*/04_quellen/**/*.html
+*/04_quellen/**/*.zip
+
+# Klausur-Abgaben, Roh-Scans & lokal gebaute PDFs
+*/02_klausuren/**/*.pdf
+*/02_klausuren/**/*.jpg
+*/02_klausuren/**/*.jpeg
+*/02_klausuren/**/*.png
+*/02_klausuren/**/*.zip
+*/03_nacharbeit/**/*.pdf
+*/05_lernbloecke/**/*.pdf
+*/05_lernbloecke/**/*.jpg
+*/05_lernbloecke/**/*.jpeg
+*/05_lernbloecke/**/*.png
+00_wiederholung/**/*.pdf
+00_wiederholung/**/*.jpg
+00_wiederholung/**/*.jpeg
+00_wiederholung/**/*.png
+00_tools/beispiel/*.pdf
+
+# Persönliche Konfigurationen, Secrets & Laufzeitdaten
+.env
+*.env
+data/
+00_tools/drive_config.json
+PERSOENLICH.md
+
+# Generierter Git-Verlauf-Cache für das Dashboard
+00_tools/dashboard/git_history.json

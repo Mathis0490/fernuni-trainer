@@ -1,0 +1,18 @@
+{
+  "account": "deine.adresse@gmail.com",
+  "semester_folder_id": "HIER_OPTIONAL_SEMESTER_ORDNER_ID",
+  "root_folder_id": "HIER_DRIVE_HAUPTORDNER_ID",
+  "root_folder_url": "https://drive.google.com/drive/folders/HIER_DRIVE_HAUPTORDNER_ID",
+  "jetzt_drucken_id": "HIER_00_JETZT_DRUCKEN_ORDNER_ID",
+  "jetzt_drucken_url": "https://drive.google.com/drive/folders/HIER_00_JETZT_DRUCKEN_ORDNER_ID",
+  "modules": {
+    "MOD1": {
+      "folder_id": "HIER_MOD1_ARCHIV_ORDNER_ID",
+      "folder_url": "https://drive.google.com/drive/folders/HIER_MOD1_ARCHIV_ORDNER_ID"
+    },
+    "MOD2": {
+      "folder_id": "HIER_MOD2_ARCHIV_ORDNER_ID",
+      "folder_url": "https://drive.google.com/drive/folders/HIER_MOD2_ARCHIV_ORDNER_ID"
+    }
+  }
+}

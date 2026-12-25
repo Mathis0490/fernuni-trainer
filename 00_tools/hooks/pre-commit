@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Pre-commit-Hook: prüft Logs und die vorgemerkten Blätter mit 00_tools/check_logs.py.
+# FEHLER blockieren den Commit. Niemals mit --no-verify / -n umgehen – Ursache beheben.
+set -u
+ROOT="$(git rev-parse --show-toplevel)"
+for PY in "$ROOT/.venv/bin/python" "$ROOT/.venv/Scripts/python.exe"; do
+    [ -x "$PY" ] && exec "$PY" "$ROOT/00_tools/check_logs.py" --staged
+done
+echo "Python-Umgebung .venv fehlt. Zuerst einrichten.py starten (siehe START_HIER.md)." >&2
+exit 1

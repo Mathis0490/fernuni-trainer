@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.pdf binary
+*.png binary
+*.jpg binary
+# Nicht ins Weitergabe-Archiv (git archive)
+00_tools/dashboard/index.html export-ignore
