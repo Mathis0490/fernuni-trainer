@@ -3,41 +3,71 @@ __pycache__/
 *.pyc
 _archiv/
 
-# Drop-in-Eingangsordner (urheberrechtlich geschützte PDFs/Dateien nie in Git)
-01_EINGANG_PDFs/**/*.pdf
-01_EINGANG_PDFs/**/*.docx
-01_EINGANG_PDFs/**/*.xlsx
-01_EINGANG_PDFs/**/*.pptx
-01_EINGANG_PDFs/**/*.html
-01_EINGANG_PDFs/**/*.zip
-01_EINGANG_PDFs/**/*.jpg
-01_EINGANG_PDFs/**/*.jpeg
-01_EINGANG_PDFs/**/*.png
+# Überall gesperrt, auch in Großschreibung (K1.PDF): Unterlagen, Scans und Fotos
+*.[pP][dD][fF]
+*.[dD][oO][cC]
+*.[dD][oO][cC][xX]
+*.[xX][lL][sS]
+*.[xX][lL][sS][xX]
+*.[pP][pP][tT]
+*.[pP][pP][tT][xX]
+*.[oO][dD][tT]
+*.[eE][pP][uU][bB]
+*.[zZ][iI][pP]
+*.[rR][aA][rR]
+*.7[zZ]
+*.[hH][tT][mM][lL]
+*.[jJ][pP][gG]
+*.[jJ][pP][eE][gG]
+*.[pP][nN][gG]
+*.[hH][eE][iI][cC]
+*.[hH][eE][iI][fF]
+*.[wW][eE][bB][pP]
+*.[tT][iI][fF]
+*.[tT][iI][fF][fF]
 
-# Große Quellen & Skripte (urheberrechtlich geschützt / groß)
-*/04_quellen/**/*.pdf
-*/04_quellen/**/*.xlsx
-*/04_quellen/**/*.docx
-*/04_quellen/**/*.pptx
-*/04_quellen/**/*.html
-*/04_quellen/**/*.zip
+# Eingangskorb und Quellen (Urheberrecht): alles gesperrt, nur die Anleitungen und das Glossar kommen in Git
+01_EINGANG_PDFs/**
+!01_EINGANG_PDFs/**/
+!01_EINGANG_PDFs/**/.gitkeep
+!01_EINGANG_PDFs/HIER_DATEIEN_REIN.md
+*/04_quellen/*
+!*/04_quellen/README.md
+!*/04_quellen/glossar.md
 
-# Klausur-Abgaben, Roh-Scans & lokal gebaute PDFs
-*/02_klausuren/**/*.pdf
-*/02_klausuren/**/*.jpg
-*/02_klausuren/**/*.jpeg
-*/02_klausuren/**/*.png
-*/02_klausuren/**/*.zip
-*/03_nacharbeit/**/*.pdf
-*/05_lernbloecke/**/*.pdf
-*/05_lernbloecke/**/*.jpg
-*/05_lernbloecke/**/*.jpeg
-*/05_lernbloecke/**/*.png
-00_wiederholung/**/*.pdf
-00_wiederholung/**/*.jpg
-00_wiederholung/**/*.jpeg
-00_wiederholung/**/*.png
-00_tools/beispiel/*.pdf
+# Arbeitsordner: nur Texte, Zeichnungen und Prüfskripte der KI kommen in Git, keine Abgaben
+*/02_klausuren/**
+!*/02_klausuren/**/
+!*/02_klausuren/**/.gitkeep
+!*/02_klausuren/**/*.md
+!*/02_klausuren/**/*.svg
+!*/02_klausuren/**/*.sql
+!*/02_klausuren/**/*.py
+!*/02_klausuren/**/*.csv
+*/03_nacharbeit/**
+!*/03_nacharbeit/**/
+!*/03_nacharbeit/**/.gitkeep
+!*/03_nacharbeit/**/*.md
+!*/03_nacharbeit/**/*.svg
+!*/03_nacharbeit/**/*.sql
+!*/03_nacharbeit/**/*.py
+!*/03_nacharbeit/**/*.csv
+*/05_lernbloecke/**
+!*/05_lernbloecke/**/
+!*/05_lernbloecke/**/.gitkeep
+!*/05_lernbloecke/**/*.md
+!*/05_lernbloecke/**/*.svg
+!*/05_lernbloecke/**/*.sql
+!*/05_lernbloecke/**/*.py
+!*/05_lernbloecke/**/*.csv
+00_wiederholung/**
+!00_wiederholung/**/
+!00_wiederholung/**/.gitkeep
+!00_wiederholung/**/*.md
+!00_wiederholung/**/*.svg
+!00_wiederholung/**/*.sql
+!00_wiederholung/**/*.py
+!00_wiederholung/**/*.csv
 
 # Persönliche Konfigurationen, Secrets & Laufzeitdaten
 .env

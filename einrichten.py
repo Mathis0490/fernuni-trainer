@@ -48,7 +48,7 @@ print("OK")
 
 titel("2/6 Pakete (weasyprint, markdown)")
 pflicht(subprocess.call([VENV_PY, "-m", "pip", "install", "-q", "--disable-pip-version-check",
-                         "weasyprint", "markdown"]) == 0,
+                         "weasyprint>=70", "markdown"]) == 0,
         "Pakete konnten nicht geladen werden. Internetverbindung prüfen und erneut starten.")
 print("OK")
 

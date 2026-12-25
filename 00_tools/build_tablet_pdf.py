@@ -76,10 +76,13 @@ import re
 import sys
 import textwrap
 from pathlib import Path
+from urllib.parse import urlsplit
+from urllib.request import url2pathname
 
 try:
     import markdown
     from weasyprint import HTML
+    from weasyprint.urls import URLFetcher
 except ImportError:  # pragma: no cover
     sys.exit("Fehlende Pakete: einrichten.py starten (siehe START_HIER.md).")
 except OSError as exc:  # pragma: no cover
@@ -114,6 +117,29 @@ def _load_module_titles() -> dict[str, str]:
 
 
 MODULE = _load_module_titles()
+
+PROJEKT = Path(__file__).resolve().parent.parent
+BILD_ENDUNGEN = {".svg", ".png", ".jpg", ".jpeg", ".gif", ".webp"}
+
+
+class NurProjektBilder(URLFetcher):
+    """Lässt im PDF nur Bilder aus dem Projekt- bzw. Blattordner zu: kein Internet, keine fremden Dateien."""
+
+    def __init__(self, blatt_ordner: Path) -> None:
+        super().__init__(allowed_protocols=("file", "data"), allow_redirects=False)
+        self._erlaubt = (PROJEKT, blatt_ordner.resolve())
+
+    def fetch(self, url, headers=None):
+        teile = urlsplit(url)
+        ok = teile.scheme.lower() == "data"
+        if teile.scheme.lower() == "file" and teile.netloc in ("", "localhost"):
+            pfad = Path(url2pathname(teile.path)).resolve()  # löst auch Verknüpfungen auf
+            ok = pfad.suffix.lower() in BILD_ENDUNGEN and any(pfad.is_relative_to(o) for o in self._erlaubt)
+        if not ok:
+            print(f"WARNUNG: nicht ins PDF übernommen (nur Bilder aus dem Projektordner erlaubt): {url[:120]}",
+                  file=sys.stderr)
+            raise ValueError("Quelle nicht erlaubt")
+        return super().fetch(url, headers)
 
 SPOILER_PATTERNS = [
     r"^#+\s*(Muster)?l(ö|oe)sung",
@@ -1001,7 +1027,7 @@ def build(
 {render_body(body, md_path.parent, has_solution)}
 {solution_html}
 </body></html>"""
-    HTML(string=doc, base_url=str(md_path.parent)).write_pdf(pdf_path)
+    HTML(string=doc, base_url=str(md_path.parent), url_fetcher=NurProjektBilder(md_path.parent)).write_pdf(pdf_path)
     suffix = " inkl. Lösungsteil" if has_solution else ""
     print(f"OK: {pdf_path}  ({len(tasks)} Aufgaben, {fmt_pts(total)} Punkte{suffix})")
     return pdf_path

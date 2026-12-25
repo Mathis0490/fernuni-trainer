@@ -47,7 +47,12 @@ def connect(db_sql: str) -> sqlite3.Connection:
     if hasattr(sqlite3, "SQLITE_DBCONFIG_DQS_DML"):  # Python >= 3.12: "Text" nicht als String zulassen
         con.setconfig(sqlite3.SQLITE_DBCONFIG_DQS_DML, False)
         con.setconfig(sqlite3.SQLITE_DBCONFIG_DQS_DDL, False)
-    con.executescript(db_sql)
+    # Nur im Arbeitsspeicher: ATTACH und VACUUM INTO könnten sonst Dateien auf dem Rechner anlegen oder ändern.
+    con.set_authorizer(lambda aktion, *_: sqlite3.SQLITE_DENY if aktion == sqlite3.SQLITE_ATTACH else sqlite3.SQLITE_OK)
+    try:
+        con.executescript(db_sql)
+    except sqlite3.Error as e:
+        sys.exit(f"Testdatenbank nicht ladbar: {e} (ATTACH und VACUUM INTO sind gesperrt)")
     return con
 
 

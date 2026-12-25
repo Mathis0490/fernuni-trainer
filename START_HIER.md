@@ -48,7 +48,7 @@ sudo apt install python3-venv python3-pip git libpango-1.0-0 libpangoft2-1.0-0 l
 
 Lege Skripte, Altklausuren und Einsendearbeiten in **`01_EINGANG_PDFs/`**. **Altklausuren nicht vorher durchlesen:** Die KI legt ein bis zwei davon ungeöffnet als Generalprobe zurück.
 
-Die KI schickt gelesene Inhalte an ihren Anbieter. Prüfe deshalb, ob du die Unterlagen dort hochladen darfst, und schalte in den Einstellungen möglichst ab, dass deine Daten zum Training genutzt werden.
+Die KI schickt gelesene Inhalte an ihren Anbieter. Lege keine vertraulichen Firmendaten ab, prüfe, ob du die Unterlagen dort hochladen darfst, und schalte in den Einstellungen möglichst ab, dass deine Daten zum Training genutzt werden.
 
 ---
 
@@ -81,7 +81,9 @@ Schreib in den Chat:
 
 > **`Aufbauen`**
 
-Die KI fragt nach Klausurterminen, Punkten, deinem Ziel (1 = Note 1,x · 2 = Note 2,x · 3 = sicher bestehen) und deiner Zeit pro Woche. Danach baut sie Themenliste, Reihenfolge und Wochenplan. Erlaube ihr dabei, Dateien zu ändern und Befehle im Ordner auszuführen.
+Die KI fragt nach Klausurterminen, Punkten, deinem Ziel (1 = Note 1,x · 2 = Note 2,x · 3 = sicher bestehen) und deiner Zeit pro Woche. Danach baut sie Themenliste, Reihenfolge und Wochenplan. Erlaube ihr dabei, Dateien **in diesem Ordner** zu ändern und die Skripte aus `00_tools` zu starten.
+
+**Zu deiner Sicherheit:** Schalte keinen Modus ein, in dem die KI alles ohne Rückfrage darf. Lehne ab, wenn sie ohne ersichtlichen Grund auf andere Ordner zugreifen, etwas installieren oder hochladen will. In PDFs aus dem Internet können versteckte Anweisungen stehen. Die Regeln verbieten der KI, sie zu befolgen, ganz ausschließen lässt es sich aber nicht.
 
 So läuft es danach:
 

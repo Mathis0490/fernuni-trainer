@@ -147,12 +147,22 @@ def init_from_config(preset: str | None = None, force: bool = False) -> None:
     cfg = load_semester_config()
     active_folders = {m["folder"] for m in cfg["modules_list"]}
 
-    # Platzhalter-Ordner entfernen, sobald echte Module eingetragen sind
+    # Platzhalter-Ordner ins Archiv verschieben, sobald echte Module eingetragen sind
     for ph in ("MOD1_ModulA", "MOD2_ModulB"):
         ph_dir = ROOT / ph
         if ph not in active_folders and ph_dir.is_dir():
-            shutil.rmtree(ph_dir)
-            print(f"==> Platzhalter-Ordner entfernt: {ph}")
+            # Nie löschen: Es könnten schon eigene Dateien darin liegen.
+            ziel = ROOT / "_archiv" / f"platzhalter_{ph}"
+            nr = 2
+            while ziel.exists():
+                ziel = ROOT / "_archiv" / f"platzhalter_{ph}_{nr}"
+                nr += 1
+            ziel.parent.mkdir(exist_ok=True)
+            shutil.move(str(ph_dir), str(ziel))
+            print(f"==> Platzhalter-Ordner verschoben: {ph} → {ziel.relative_to(ROOT)}")
+            eigene = [p for p in ziel.rglob("*") if p.is_file() and p.suffix.lower() != ".md" and p.name != ".gitkeep"]
+            if eigene:
+                print(f"    ACHTUNG: {len(eigene)} eigene Datei(en) darin. Bitte in den richtigen Modulordner legen.")
 
     for mod in cfg["modules_list"]:
         mdir: Path = mod["dir"]
