@@ -55,4 +55,6 @@ Siehe [`PERSOENLICH.example.md`](PERSOENLICH.example.md) und [`00_tools/drive_co
 
 ---
 
+**Lizenz:** [MIT](LICENSE). Du darfst den Trainer nutzen, ändern und weitergeben, solange der Lizenztext dabei bleibt.
+
 *Privates Projekt, kein Angebot der FernUniversität in Hagen.*
