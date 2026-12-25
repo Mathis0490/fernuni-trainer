@@ -49,4 +49,4 @@ Aus `semester_config.json` (`anmeldeschluss`, `abmeldefrist`, `exam_date`, Meile
 ### Abschluss: Speichern & Sync
 1. Review unter **`00_reflexion/reviews/YYYY-MM-DD_KWXX_sonntags_review.md`** speichern.
 2. Genau **1 Zeile** in **`00_reflexion/verlauf.md`** anhängen.
-3. Dashboard bauen, RemNote-Lernplan (falls konfiguriert) aktualisieren, in Git committen.
+3. Dashboard bauen, eingeschaltete Werkzeuge aktualisieren (`kommandos/werkzeuge.md`, Abschnitt D; bei `server: true` auch das Alter der letzten Sicherung nennen), in Git committen.

@@ -6,6 +6,7 @@ from __future__ import annotations
 import plattform  # noqa: F401  (UTF-8-Ausgabe, Bibliothekspfade)
 
 import argparse
+import re
 import shutil
 from pathlib import Path
 
@@ -61,23 +62,34 @@ def make_lernblock_log(mod: dict) -> str:
         "Lernblock (≥ 60 % → `Frei = ja`; ersatzweise ≥ 60 % in einer Klausur), **W2** 5–7 Tage nach W1, **W3** 10–14 Tage "
         "nach W2, danach alle 10–14 Tage (in der W3-Zelle mit `·` anhängen, letzte zählt). Zellformat: "
         "`WXX (YYYY-MM-DD): a / b P. (p %)`. < 60 % → `Frei = nein`, neuer Lernblock ab Stufe 1. `sitzt` erst bei "
-        "2× hintereinander ≥ 90 % in W2/W3 oder Klausur. Abläufe: `kommandos/neue_klausur.md`, `kommandos/neues_thema.md`, `kommandos/wiederholung.md`.\n\n"
+        f"2× hintereinander ≥ {mod['sitzt_pct']} % in W2/W3 oder Klausur. Abläufe: `kommandos/neue_klausur.md`, `kommandos/neues_thema.md`, `kommandos/wiederholung.md`.\n\n"
         "| ID | Teilthema | Lernblock / Nacharbeit | Stufe 3 | W1 | W2 | W3 | Frei | Nachweis |\n"
         "| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |\n"
     )
 
 
-def make_themen_status(mod: dict) -> str:
+def vorsilben(mods: list[dict]) -> list[str]:
+    """Je Modul eine eigene Vorsilbe für die Themen-IDs, damit IDs über alle Module eindeutig bleiben."""
+    out: list[str] = []
+    for mod in mods:
+        b = re.sub(r"[^A-Z]", "", mod["short"].upper()) or "T"
+        for kandidat in [b[:3], b[:2] + b[-1], *(b[:n] for n in range(4, len(b) + 1)), *(b[:2] + chr(c) for c in range(65, 91))]:
+            if kandidat not in out and not any(m["code"].upper().startswith(kandidat) for m in mods):  # „MOD1“ ist schon ein Modul
+                out.append(kandidat)
+                break
+    return out
+
+
+def make_themen_status(mod: dict, vorsilbe: str) -> str:
     code = mod["code"]
     name = mod["name"]
     exam_disp = mod["exam"].strftime("%d.%m.%Y")
-    short = mod["short"].upper()[:4]
     return (
         f"# Themen-Status Modul {code} – {name} (Klausur: {exam_disp})\n\n"
         "Status-Stufen: `offen` | `im Aufbau` | `sitzt`\n\n"
         "| ID | Bereich | Thema | Klausur-Gewicht | Status | Zuletzt geübt |\n"
         "| :--- | :--- | :--- | :---: | :--- | :--- |\n"
-        f"| {short}1 | KE1 | Beispielthema 1 (durch Agenten aus Skripten/Altklausuren füllen lassen) | 1/1 | offen | - |\n\n"
+        f"| {vorsilbe}1 | KE1 | Beispielthema 1 (durch Agenten aus Skripten/Altklausuren füllen lassen) | 1/1 | offen | - |\n\n"
         "Lernreihenfolge: (wird in Schritt 7 des Semesterstarts festgelegt)\n"
     )
 
@@ -164,7 +176,8 @@ def init_from_config(preset: str | None = None, force: bool = False) -> None:
             if eigene:
                 print(f"    ACHTUNG: {len(eigene)} eigene Datei(en) darin. Bitte in den richtigen Modulordner legen.")
 
-    for mod in cfg["modules_list"]:
+    for mod, vorsilbe in zip(cfg["modules_list"], vorsilben(cfg["modules_list"])):
+        mod["sitzt_pct"] = cfg["sitzt_pct"]
         mdir: Path = mod["dir"]
         code = mod["code"]
         (mdir / "00_start").mkdir(parents=True, exist_ok=True)
@@ -192,7 +205,7 @@ def init_from_config(preset: str | None = None, force: bool = False) -> None:
         if preset_themen and preset_themen.is_file():
             themen_content = preset_themen.read_text(encoding="utf-8")
         else:
-            themen_content = make_themen_status(mod)
+            themen_content = make_themen_status(mod, vorsilbe)
         files_to_create.append((mdir / "01_status" / "themen_status.md", themen_content))
 
         # Von Hand ausgefüllte Start-Dateien auch mit --force nie überschreiben

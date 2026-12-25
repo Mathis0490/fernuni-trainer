@@ -1,0 +1,126 @@
+/* dashboard_extras.css – Zusatzdiagramme & Seite „Anforderungen & Statistik“ (wird von build_dashboard.py eingebettet) */
+.fx-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+.fx-grid .fx-wide { grid-column: 1 / -1; }
+@media (max-width: 900px) { .fx-grid { grid-template-columns: minmax(0, 1fr); } }
+.fx-grid > .card, .fx-kpis > .card { min-width: 0; }
+#pageReq, #pageMain { min-width: 0; }
+.fx-svg { width: 100%; height: auto; display: block; user-select: none; -webkit-user-select: none; }
+.fx-note { font-size: 0.8rem; color: var(--muted); margin-top: 8px; line-height: 1.45; }
+.fx-note b { color: var(--text); font-weight: 600; }
+.fx-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+.fx-controls input[type=range] { flex: 1 1 180px; accent-color: var(--accent); }
+.fx-btn { border: 1px solid var(--border); background: var(--card-2); color: var(--text); border-radius: 8px;
+  padding: 5px 11px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+.fx-btn:hover { border-color: var(--accent); }
+.fx-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.fx-frame-label { font-size: 0.82rem; color: var(--muted); min-width: 210px; }
+.fx-frame-label b { color: var(--text); }
+.fx-axis { fill: var(--muted); font-size: 11px; }
+.fx-axis-title { fill: var(--text); font-size: 11.5px; font-weight: 600; }
+.fx-small { fill: var(--muted); font-size: 9.5px; }
+.fx-grid-line { stroke: var(--border); stroke-width: 1; }
+.fx-bubble { stroke: var(--card); stroke-width: 1.5; cursor: pointer; }
+.fx-bubble-label { font-size: 10px; font-weight: 700; fill: var(--text); pointer-events: none; }
+.fx-counter { font-size: 26px; font-weight: 800; fill: var(--text); }
+.fx-tip { position: fixed; z-index: 50; pointer-events: none; background: var(--card); border: 1px solid var(--border);
+  box-shadow: var(--shadow); border-radius: 8px; padding: 8px 10px; font-size: 0.8rem; max-width: 300px; display: none; line-height: 1.4; }
+.fx-tip b { display: block; margin-bottom: 2px; }
+.fx-3d-wrap { position: relative; cursor: grab; touch-action: none; }
+.fx-3d-wrap.drag { cursor: grabbing; }
+.fx-sankey-link { fill: none; stroke-opacity: 0.38; transition: stroke-opacity 0.2s; }
+.fx-sankey-link:hover, .fx-sankey-link.hl { stroke-opacity: 0.75; }
+.fx-sankey-link.dim { stroke-opacity: 0.08; }
+.fx-sankey-node { cursor: pointer; }
+.fx-sankey-label { font-size: 11px; fill: var(--text); pointer-events: none; }
+.fx-sankey-val { font-size: 10px; fill: var(--muted); pointer-events: none; }
+@keyframes fxDraw { from { stroke-dashoffset: var(--len); } to { stroke-dashoffset: 0; } }
+.fx-draw { stroke-dasharray: var(--len); animation: fxDraw 1.1s ease-out both; }
+@keyframes fxGrow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.fx-grow { transform-box: fill-box; transform-origin: bottom; animation: fxGrow 0.7s ease-out both; }
+@keyframes fxGrowX { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.fx-grow-x { transform-box: fill-box; transform-origin: left; animation: fxGrowX 0.7s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .fx-draw, .fx-grow, .fx-grow-x { animation: none; } }
+
+/* Seite Anforderungen */
+.page-nav { display: flex; gap: 8px; margin: 0 0 16px; flex-wrap: wrap; }
+.page-nav a { text-decoration: none; }
+.page-nav a.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.fx-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.fx-kpi-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.fx-mini-row { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); padding: 3px 0;
+  border-bottom: 1px dashed var(--border); }
+.fx-mini-row:last-child { border-bottom: 0; }
+.fx-mini-row b { color: var(--text); }
+.fx-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.fx-table th { text-align: left; color: var(--muted); font-weight: 600; padding: 7px 8px; border-bottom: 1px solid var(--border);
+  cursor: pointer; white-space: nowrap; position: sticky; top: 0; background: var(--card); text-transform: none; letter-spacing: normal; font-size: 0.8rem; }
+.fx-table th:hover { color: var(--text); }
+.fx-table th.sorted::after { content: " ▾"; }
+.fx-table th.sorted.asc::after { content: " ▴"; }
+.fx-table td { padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.fx-table td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fx-table tr:hover td { background: var(--card-2); }
+.fx-qbar { display: inline-block; width: 62px; height: 7px; border-radius: 4px; background: var(--card-2);
+  border: 1px solid var(--border); vertical-align: middle; margin-right: 6px; overflow: hidden; }
+.fx-qbar span { display: block; height: 100%; }
+.fx-heat { border-collapse: separate; border-spacing: 3px; font-size: 0.78rem; width: 100%; }
+.fx-heat th, .fx-heat td { border-bottom: 0; text-transform: none; letter-spacing: normal; background: transparent; font-size: 0.78rem; }
+.fx-heat th { color: var(--muted); font-weight: 600; padding: 3px 4px; text-align: center; white-space: nowrap; }
+.fx-heat th.row { text-align: left; color: var(--text); font-weight: 500; white-space: normal; min-width: 180px; }
+.fx-heat td { text-align: center; border-radius: 5px; padding: 5px 2px; min-width: 40px; font-variant-numeric: tabular-nums; }
+.fx-heat tr:hover td:not(.empty):not(.kn) { filter: brightness(1.15); }
+.fx-heat td.empty { background: var(--card-2); color: transparent; }
+.fx-heat td.kn { background: transparent; color: var(--muted); font-weight: 600; }
+.fx-fact { font-size: 0.84rem; padding: 7px 0 7px 14px; border-left: 3px solid var(--accent); margin: 6px 0; color: var(--text); }
+.fx-stack { display: flex; height: 22px; border-radius: 6px; overflow: hidden; border: 1px solid var(--border); margin: 8px 0; }
+.fx-stack div { height: 100%; }
+.fx-ea { display: grid; grid-template-columns: 74px 1fr 46px 82px; gap: 6px; font-size: 0.8rem; padding: 4px 0;
+  border-bottom: 1px solid var(--border); align-items: center; }
+.fx-ea:last-child { border-bottom: 0; }
+.fx-tag { font-size: 0.72rem; font-weight: 700; border-radius: 5px; padding: 2px 6px; text-align: center; border: 1px solid currentColor; }
+.fx-scroll { max-height: 460px; overflow: auto; }
+.fx-scroll .fx-table { min-width: 860px; }
+.fx-method li { margin: 5px 0; font-size: 0.84rem; line-height: 1.5; }
+.fx-method code { font-size: 0.8rem; }
+
+/* Sankey-Zeitleiste */
+.fx-sankey-link { transition: stroke-opacity 0.2s, stroke 0.9s; }
+.fx-tl { position: relative; display: flex; justify-content: space-between; margin: 10px 8px 4px; padding-top: 4px; }
+.fx-tl-line { position: absolute; left: 0; right: 0; top: 12px; height: 3px; border-radius: 2px; background: var(--border); }
+.fx-tl-prog { height: 100%; border-radius: 2px; background: var(--accent); transition: width 0.9s ease; }
+.fx-tl-dot { position: relative; background: none; border: 0; padding: 0 0 2px; cursor: pointer; display: flex; flex-direction: column;
+  align-items: center; gap: 6px; color: var(--muted); font-size: 0.7rem; font-family: inherit; }
+.fx-tl-dot i { width: 13px; height: 13px; border-radius: 50%; background: var(--card); border: 2px solid var(--border); transition: all 0.3s; }
+.fx-tl-dot.past i { border-color: var(--accent); background: var(--accent); }
+.fx-tl-dot.cur i { transform: scale(1.4); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 30%, transparent); }
+.fx-tl-dot.cur, .fx-tl-dot:hover { color: var(--text); }
+.fx-tl-dot.cur span { font-weight: 700; }
+@media (max-width: 700px) { .fx-tl-dot span { display: none; } .fx-tl-dot.cur span { display: block; position: absolute; top: 22px; white-space: nowrap; } }
+
+/* Geschafft-Diagramm & Lernblock-Ergebnisse (Farben für beide Designs auf Unterscheidbarkeit geprüft) */
+:root { --g-beide: var(--muted); }
+.legend .l-gbeide::before { color: var(--g-beide); }
+.g-kopf { display: flex; align-items: center; gap: 14px; margin: 4px 0 12px; }
+.g-zahl { font-size: 3.2rem; font-weight: 800; line-height: 1; color: var(--text); }
+.g-text { flex: 1; min-width: 0; font-size: 1rem; font-weight: 600; color: var(--text); }
+.g-text span { display: block; font-size: 0.82rem; font-weight: 400; color: var(--muted); }
+.g-heute { text-align: center; padding: 7px 14px; border-radius: 10px; background: color-mix(in srgb, var(--green) 14%, transparent); color: var(--text); font-size: 0.76rem; line-height: 1.25; }
+.g-heute b { display: block; font-size: 1.35rem; }
+.g-fort { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 0.8rem; color: var(--muted); }
+.g-fort div { flex: 1; height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--green) 18%, transparent); overflow: hidden; }
+.g-fort i { display: block; height: 100%; border-radius: 99px; background: var(--green); }
+.g-arten { display: grid; grid-template-columns: repeat(auto-fit, minmax(116px, 1fr)); gap: 8px; margin-top: 10px; }
+.g-arten div { background: var(--card-2); border-radius: 8px; padding: 7px 10px; font-size: 0.76rem; color: var(--muted); }
+.g-arten b { display: block; font-size: 1.1rem; color: var(--text); }
+.g-wert { fill: var(--text); font-size: 11px; font-weight: 700; }
+.g-ende { fill: var(--text); font-size: 15px; font-weight: 800; }
+.g-flaechentext { fill: var(--text); font-size: 11.5px; font-weight: 600; }
+.g-stein { fill: var(--card); stroke: var(--text); stroke-width: 1.5; }
+.g-steinzahl { fill: var(--text); font-size: 9.5px; font-weight: 700; }
+.g-kreuz { stroke: var(--muted); stroke-width: 1; pointer-events: none; }
+.g-heuteband { fill: color-mix(in srgb, var(--green) 13%, transparent); }
+.g-saeule path { transition: opacity 0.15s; }
+#fxLernbloecke svg:hover .g-saeule:not(:hover) path { opacity: 0.45; }
+@keyframes gWisch { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.g-wisch { animation: gWisch 1.1s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .g-wisch, #fxLernbloecke .fx-grow { animation: none; } }

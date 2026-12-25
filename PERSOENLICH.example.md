@@ -1,4 +1,4 @@
-# Optionale Integrationen: Google Drive & RemNote (`PERSOENLICH.md`-Vorlage)
+# Eigene Dienste und Gewohnheiten: Google Drive, RemNote, Schichten (`PERSOENLICH.md`-Vorlage)
 
 Kopiere diese Datei bei Bedarf nach `PERSOENLICH.md` (wird von `.gitignore` ignoriert, damit keine persönlichen IDs im Git landen) und trage deine eigenen Ordner-IDs ein.
 Ohne `PERSOENLICH.md` arbeitet der Trainer rein lokal (PDFs liegen direkt in den jeweiligen Klausur-/Nacharbeitsordnern, RemNote-Karten in `remnote_karten.md` + `remnote_export.md`, Dashboard unter `00_tools/dashboard/index.html`).
@@ -16,3 +16,10 @@ Wenn die RemNote Desktop App lokal mit aktivem MCP-Server (`Settings → Desktop
   - `<MODUL 1> → Lernhilfe`: Rem-ID `<HIER_EINTRAGEN>`
   - `<MODUL 2> → Lernhilfe`: Rem-ID `<HIER_EINTRAGEN>`
 - **Lernplan-Dokument:** Rem-ID `<HIER_EINTRAGEN>`
+
+## 3. Arbeitszeiten und Kalender (optional)
+- **Schichtdienst:** ja / nein. Wo stehen die Schichten? `<z. B. Google Kalender „Arbeit“, per Kalender-Anbindung der KI lesbar>`
+- **Regel:** Am Tag, an dem eine Nachtschicht endet, keine Klausur, höchstens Wiederholung oder Karten.
+- **Feste Zeiten ohne Lernen:** `<z. B. dienstags Training>`
+
+Telegram-Bot, Dashboard und Server stehen nicht hier, sondern in der Auswahl `Werkzeuge` (`kommandos/werkzeuge.md`). Zugangsdaten gehören nie in diese Datei.

@@ -1,5 +1,6 @@
 {
   "semester": "Neues Semester",
+  "werkzeuge": null,
   "holdout_unlock_date": "2027-07-20",
   "max_bloecke_pro_tag": 3,
   "milestones": [
@@ -63,12 +64,16 @@
         {
           "column": "Teil A",
           "label": "Teil A",
-          "hurdle_pct": 40
+          "hurdle_pct": 40,
+          "kurz": "A",
+          "ids": []
         },
         {
           "column": "Teil B",
           "label": "Teil B",
-          "hurdle_pct": 40
+          "hurdle_pct": 40,
+          "kurz": "B",
+          "ids": []
         }
       ],
       "holdout_exams": [],

@@ -2,16 +2,16 @@
 """
 prognose.py – erwartete Klausurpunkte je Modul aus Klausurgewicht × Beherrschung (modulunabhängig).
 
-    Prognose = Σ_Thema (Klausurgewicht × Beherrschung)
-    - Klausurgewicht: Spalte `Anteil` (Durchschnitt der Punktanteile, %) in
-      <Modul>/00_start/altklausur_statistik.md, Abschnitt 2 (Tabelle mit Spalten `ID` und `Anteil`)
-      → erwartete Punkte = Anteil / 100 × exam_points.
-    - Beherrschung: Mittel der letzten 2 Ergebnisse je Thema (Prozent), aus
-        * Punktetabellen in <Modul>/02_klausuren/*/korrektur.md (Spalten `Aufgabe | ID | … | Erreicht | Max.`;
-          mehrere IDs in einer Zeile teilen sich das Ergebnis),
-        * W1/W2/W3-Zellen in <Modul>/01_status/lernblock_log.md (`WXX (YYYY-MM-DD): a / b P. (p %)`).
-      Nie geprüfte Themen zählen mit 0 % („ungeprüft“).
-    - Möglicher Punktgewinn je Thema = Klausurgewicht × (1 − Beherrschung).
+Rechnung:
+    Prognose = Σ über alle Themen (Klausurgewicht des Themas × aktuelle Beherrschung des Themas)
+    - Klausurgewicht: erwartete Punkte je Thema aus 00_tools/reihenfolge.py (Summe ≈ Klausurpunkte). Quelle:
+      00_tools/anforderungen.json oder <Modul>/00_start/altklausur_statistik.md (Spalten `ID` und `Anteil`).
+    - Beherrschung je Teilthema (Zeile ID + Teilthema in lernblock_log.md): Mittel der letzten 2 Ergebnisse aus
+      Punktetabellen in <Modul>/02_klausuren/*/korrektur.md (Spalten `Aufgabe | ID | … | Erreicht | Max.`) und
+      W1/W2/W3-Zellen in lernblock_log.md. Beherrschung eines Themas = Mittel seiner Teilthemen (Annahme: gleich
+      gewichtet); Themen ohne Zeile im lernblock_log werden je ID gerechnet. Zuordnung: ergebnisse_je_teilthema().
+      Nie geprüfte Themen/Teilthemen zählen mit 0 % („ungeprüft“).
+    - Note: Notenschlüssel aus semester_config.json (`notenschluessel`), Ziel: `ziel_pct` je Modul.
     - Mit --profil: Einteilung Kern/Basis/Rand laut `zielprofil` (kommandos/zielprofile.md).
 
 Aufruf:
@@ -23,17 +23,18 @@ from __future__ import annotations
 import plattform  # noqa: F401  (UTF-8-Ausgabe, Bibliothekspfade)
 
 import argparse
-import json
+
 import re
 from collections import defaultdict
 from datetime import date
 from pathlib import Path
 from typing import Any
 
-ROOT = Path(__file__).resolve().parent.parent
-CFG = ROOT / "semester_config.json"
+import reihenfolge as rf
+from config_loader import ID_RE, load_semester_config
+from md_tabellen import split_md_row
+
 EINTRAG_RE = re.compile(r"\b([WK]\d+)\s*\((\d{4}-\d{2}-\d{2})\)[^·]*?\((\d+(?:[.,]\d+)?)\s*%\)")
-ID_RE = re.compile(r"[A-Za-z]+\d+")
 # Zielprofil → (Kern bis, Basis bis) als kumulierter Anteil der erwarteten Punkte (Faustregel)
 PROFIL_GRENZEN = {1: (1.0, 1.0), 2: (0.80, 0.95), 3: (0.65, 0.85)}
 
@@ -45,35 +46,6 @@ def _zahl(text: str) -> float | None:
 
 def _zellen(zeile: str) -> list[str]:
     return [c.strip() for c in zeile.strip().strip("|").split("|")]
-
-
-def gewichte(modul_dir: Path, exam_points: float) -> dict[str, dict[str, Any]]:
-    """{ID: {"e": erwartete Punkte, "name": Thema}} aus altklausur_statistik.md (Spalten per Kopfzeile)."""
-    f = modul_dir / "00_start" / "altklausur_statistik.md"
-    if not f.exists():
-        return {}
-    out: dict[str, dict[str, Any]] = {}
-    lines = f.read_text(encoding="utf-8").split("\n")
-    for i, l in enumerate(lines):
-        if not l.startswith("|"):
-            continue
-        kopf = [c.lower() for c in _zellen(l)]
-        if "id" not in kopf or "anteil" not in kopf:
-            continue
-        i_id, i_ant = kopf.index("id"), kopf.index("anteil")
-        i_name = kopf.index("thema") if "thema" in kopf else None
-        for zeile in lines[i + 2:]:
-            if not zeile.startswith("|"):
-                break
-            c = _zellen(zeile)
-            if len(c) <= max(i_id, i_ant) or not ID_RE.fullmatch(c[i_id]):
-                continue
-            ant = _zahl(c[i_ant])
-            if ant is not None:
-                out[c[i_id]] = {"e": ant / 100 * exam_points,
-                                "name": c[i_name] if i_name is not None and i_name < len(c) else c[i_id]}
-        break
-    return out
 
 
 def ergebnisse_klausuren(modul_dir: Path) -> list[tuple[date, str, float, str]]:
@@ -114,49 +86,108 @@ def ergebnisse_klausuren(modul_dir: Path) -> list[tuple[date, str, float, str]]:
     return out
 
 
-def ergebnisse_wiederholungen(modul_dir: Path) -> list[tuple[date, str, float, str]]:
-    f = modul_dir / "01_status" / "lernblock_log.md"
-    if not f.exists():
+def lernblock_zeilen(modul_dir: Path) -> list[dict[str, str]]:
+    """Zeilen der Tabelle in lernblock_log.md als {spalte (klein): zelle}, Spalten über die Kopfzeile."""
+    path = modul_dir / "01_status" / "lernblock_log.md"
+    if not path.is_file():
         return []
+    kopf: list[str] = []
     out = []
-    for zeile in f.read_text(encoding="utf-8").splitlines():
-        m = re.match(r"^\|\s*([A-Za-z]+\d+)\s*\|", zeile)
-        if not m:
+    for zeile in path.read_text(encoding="utf-8").splitlines():
+        if zeile.startswith("| ID"):
+            kopf = [c.strip().lower() for c in split_md_row(zeile)]
             continue
-        for zelle in _zellen(zeile)[4:7]:  # W1, W2, W3
-            for nr, iso, pct in EINTRAG_RE.findall(zelle):
-                if nr.startswith("W"):  # K-Einträge stehen schon in den Korrekturen
-                    out.append((date.fromisoformat(iso), m.group(1), float(pct.replace(",", ".")), nr))
+        if not zeile.startswith("|"):
+            kopf = []
+            continue
+        z = [c.strip() for c in split_md_row(zeile)]
+        if kopf and len(z) == len(kopf) and ID_RE.fullmatch(z[0]):
+            out.append(dict(zip(kopf, z)))
     return out
 
 
-def prognose(mod: dict[str, Any], schluessel: list[list[Any]] | None = None) -> dict[str, Any]:
-    modul_dir = ROOT / mod["folder"]
-    exam_points = float(mod.get("exam_points") or 0)
-    ziel_pct = mod.get("ziel_pct")
-    gew = gewichte(modul_dir, exam_points)
-    ergebnisse = defaultdict(list)
-    for d, tid, pct, quelle in ergebnisse_klausuren(modul_dir) + ergebnisse_wiederholungen(modul_dir):
-        ergebnisse[tid].append((d, pct, quelle))
+def ergebnisse_je_teilthema(modul_dir: Path) -> dict[tuple[str, str | None], list[tuple[date, float, str, str]]]:
+    """Ergebnisse (Datum, Prozent, Quelle, Stufe W1/W2/W3/K) je Einheit (ID, Teilthema).
+    - ID ohne Zeile im lernblock_log: (ID, None) mit allen Klausurergebnissen der ID.
+    - ID mit genau 1 Zeile: Klausurergebnisse der ID + W-Einträge der Zeile (wie bisher je ID).
+    - ID mit mehreren Zeilen (mehrere Teilthemen): jede Zeile nur mit ihren eigenen W1/W2/W3-Einträgen
+      (auch `KXX`-Einträge dort, mit dem Teilthema-Prozent). Zeilen ohne eigene Einträge bekommen die
+      Klausurergebnisse der ID, die keine andere Zeile für sich verbucht hat."""
+    klausur = ergebnisse_klausuren(modul_dir)
+    je_id: dict[str, list[dict[str, str]]] = defaultdict(list)
+    for r in lernblock_zeilen(modul_dir):
+        je_id[r["id"]].append(r)
+    out: dict[tuple[str, str | None], list[tuple[date, float, str, str]]] = defaultdict(list)
+    for d, tid, pct, nr in klausur:
+        if tid not in je_id:
+            out[(tid, None)].append((d, pct, nr, "K"))
+    for tid, zeilen in je_id.items():
+        eigene: dict[str, list[tuple[date, float, str, str]]] = {}
+        for r in zeilen:
+            e = []
+            for spalte in ("w1", "w2", "w3"):
+                for nr, iso, p in EINTRAG_RE.findall(r.get(spalte, "")):
+                    e.append((date.fromisoformat(iso), float(p.replace(",", ".")), nr,
+                              "K" if nr.startswith("K") else spalte.upper()))
+            eigene[r.get("teilthema", "")] = eigene.get(r.get("teilthema", ""), []) + e
+        k_id = [(d, pct, nr, "K") for d, t, pct, nr in klausur if t == tid]
+        if len(zeilen) == 1:
+            name = zeilen[0].get("teilthema", "")
+            out[(tid, name)] = k_id + [x for x in eigene[name] if x[3] != "K"]  # K stehen schon in k_id
+        else:
+            verbucht = {x[2] for e in eigene.values() for x in e if x[3] == "K"}
+            frei = [x for x in k_id if x[2] not in verbucht]
+            for name, e in eigene.items():
+                out[(tid, name)] = e if e else list(frei)
+    return out
+
+
+def prognose(mod: dict[str, Any], gewichte: dict[str, dict], schluessel: list[list[Any]] | None = None) -> dict[str, Any]:
+    exam_points, ziel_pct = mod["exam_points"], mod.get("ziel_pct")
+    namen = rf.lade_themen_status(mod)
+    einheiten: dict[str, list[tuple[str | None, list]]] = defaultdict(list)
+    for (tid, teil_name), e in ergebnisse_je_teilthema(mod["dir"]).items():
+        einheiten[tid].append((teil_name, e))
     themen = []
-    for tid, g in gew.items():
-        letzte = sorted(ergebnisse.get(tid, []))[-2:]
-        beh = min(sum(p for _, p, _ in letzte) / len(letzte) / 100, 1.0) if letzte else 0.0
-        themen.append({"id": tid, "name": g["name"], "gewicht": round(g["e"], 2),
+    teile: dict[str, dict[str, float]] = defaultdict(lambda: {"prognose": 0.0, "max": 0.0})
+    for tid, g in gewichte.items():
+        teilthemen = []
+        for teil_name, e in einheiten.get(tid, []):
+            letzte = sorted(e)[-2:]
+            b = min(sum(x[1] for x in letzte) / len(letzte) / 100, 1.0) if letzte else 0.0
+            teilthemen.append({"teilthema": teil_name, "beherrschung_pct": round(100 * b, 1),
+                               "ungeprueft": not letzte,
+                               "basis": [f"{x[2]} ({x[0]:%d.%m.}): {x[1]:.0f} %" for x in letzte]})
+        geprueft = [x for x in teilthemen if not x["ungeprueft"]]
+        beh = sum(x["beherrschung_pct"] for x in teilthemen) / len(teilthemen) / 100 if geprueft else 0.0
+        themen.append({"id": tid, "name": namen.get(tid, tid), "gewicht": round(g["e"], 2),
                        "beherrschung_pct": round(100 * beh, 1), "erwartet": round(g["e"] * beh, 2),
-                       "gewinn": round(g["e"] * (1 - beh), 2), "ungeprueft": not letzte,
-                       "basis": [f"{q} ({d:%d.%m.}): {p:.0f} %" for d, p, q in letzte]})
+                       "gewinn": round(g["e"] * (1 - beh), 2), "ungeprueft": not geprueft,
+                       "basis": [f"{x['teilthema'] or tid}: " + ", ".join(x["basis"]) for x in teilthemen if x["basis"]],
+                       "teilthemen": [x for x in teilthemen if x["teilthema"]]})
+        teile[g["teil"]]["prognose"] += g["e"] * beh
+        teile[g["teil"]]["max"] += g["e"]
     erwartet = sum(t["erwartet"] for t in themen)
     pct = 100 * erwartet / exam_points if exam_points else 0.0
     note = next((n for ab, n in (schluessel or []) if pct >= ab), None)
+    huerde = {p["kurz"]: p["hurdle_pct"] for p in mod["parts"]}
+    top = sorted(themen, key=lambda t: -t["gewinn"])[:3]
     return {
         "punkte": round(erwartet, 1), "max": exam_points, "pct": round(pct, 1), "note": note,
         "ziel_pct": ziel_pct, "abstand_pct": round(pct - ziel_pct, 1) if ziel_pct is not None else None,
-        "summe_gewichte": round(sum(g["e"] for g in gew.values()), 1),
-        "top_gewinn": sorted(themen, key=lambda t: -t["gewinn"])[:3],
+        "teile": {k: {"punkte": round(v["prognose"], 1), "max": round(v["max"], 1),
+                      "pct": round(100 * v["prognose"] / v["max"], 1) if v["max"] else 0.0,
+                      "huerde": huerde.get(k)}
+                  for k, v in teile.items() if k},
+        "summe_gewichte": round(sum(g["e"] for g in gewichte.values()), 1),
+        "top_gewinn": top,
         "themen": sorted(themen, key=lambda t: -t["gewicht"]),
         "ungeprueft": [t["id"] for t in themen if t["ungeprueft"]],
     }
+
+
+def unter_huerde(teil: dict[str, Any]) -> bool:
+    return bool(teil.get("huerde")) and teil["pct"] < teil["huerde"]
 
 
 def einteilung(themen: list[dict[str, Any]], profil: int | None) -> dict[str, list[str]] | None:
@@ -175,13 +206,13 @@ def einteilung(themen: list[dict[str, Any]], profil: int | None) -> dict[str, li
 
 
 def alle() -> dict[str, dict[str, Any]]:
-    cfg = json.loads(CFG.read_text(encoding="utf-8"))
+    cfg = load_semester_config()
     schluessel = (cfg.get("notenschluessel") or {}).get("stufen_ab_pct")
+    ep = rf.erwartete_punkte(cfg)
     out = {}
-    for m in cfg["modules"]:
-        p = prognose(m, schluessel)
-        p["zielprofil"] = m.get("zielprofil")
-        out[m["code"]] = p
+    for m in cfg["modules_list"]:
+        out[m["code"]] = prognose(m, ep.get(m["code"], {}), schluessel)
+        out[m["code"]]["zielprofil"] = m.get("zielprofil")
     return out
 
 
@@ -196,11 +227,13 @@ def main() -> None:
             continue
         ziel = (f"Ziel {p['ziel_pct']:.0f} % → Abstand {p['abstand_pct']:+.1f} Prozentpunkte"
                 if p["ziel_pct"] is not None else "Ziel offen (zielprofil festlegen, kommandos/zielprofile.md)")
-        print(f"## {code}: Prognose {p['punkte']:.1f} / {p['max']:.0f} P. = {p['pct']:.1f} % "
-              f"(Note {p['note'] or '–'}) · {ziel}")
+        print(f"## {code}: Prognose {p['punkte']:.1f} / {p['max']} P. = {p['pct']:.1f} % (Note {p['note'] or '–'}) · {ziel}")
         if p["max"] and abs(p["summe_gewichte"] - p["max"]) > 0.1 * p["max"]:
-            print(f"   Hinweis: Gewichte summieren sich auf {p['summe_gewichte']:.1f} statt {p['max']:.0f} P. "
-                  "(Spalte `Anteil` prüfen).")
+            print(f"   Hinweis: Gewichte summieren sich auf {p['summe_gewichte']:.1f} statt {p['max']} P. "
+                  "(Spalte `Anteil` bzw. Punkte in der Statistik prüfen).")
+        for teil, t in p["teile"].items():
+            warn = f"  ← unter {t['huerde']:g}-%-Hürde" if unter_huerde(t) else ""
+            print(f"   Teil {teil}: {t['punkte']:.1f} / {t['max']:.0f} P. = {t['pct']:.1f} %{warn}")
         print("   Größter möglicher Punktgewinn: " + " | ".join(
             f"{t['id']} +{t['gewinn']:.1f} P. (Beherrschung {t['beherrschung_pct']:.0f} %)" for t in p["top_gewinn"]))
         if p["ungeprueft"]:

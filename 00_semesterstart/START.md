@@ -23,7 +23,10 @@ Schritt 4 kommt absichtlich **vor** der Statistik. Sonst kennst du deine General
 ---
 
 ## Schritt 0: Ordner kopieren
-**Was du tust:** Arbeite nie in der Vorlage selbst. Entpacke das ZIP für jedes Semester neu und gib dem Ordner den Namen des Semesters, z. B. `fernuni_trainer_SS27`. Richte ihn dann einmalig ein, wie in `START_HIER.md` (Schritt 1 und 2) beschrieben.
+**Was du tust:** Arbeite nie in der Vorlage selbst. Entpacke das ZIP für jedes Semester neu und gib dem Ordner den Namen des Semesters, z. B. `fernuni_trainer_SS27`. Richte ihn dann einmalig ein, wie in `START_HIER.md` (Schritt 1 und 2) beschrieben. Dabei wirst du gefragt, ob es einen alten Trainer gibt und welche Werkzeuge du möchtest.
+
+- **Neues Semester:** alten Ordner auswählen und „nur Einstellungen“ nehmen.
+- **Mitten im Semester auf diese Fassung wechseln:** alten Ordner auswählen und „nahtlos weitermachen“. Dann sind die Schritte 1 bis 8 schon erledigt.
 
 **Fertig, wenn:** am Ende der Einrichtung „FERTIG!“ steht.
 
@@ -92,7 +95,7 @@ Der Agent verschiebt die gesperrten Klausuren samt Musterlösungen und Kopien **
 **Fertig, wenn:** `themen_status.md` alle Themen mit Gewicht enthält, auch solche, die noch nie drankamen.
 
 ## Schritt 8: Regeln und Wochenplan
-**Was du tust:** Lege fest, wie viele Lernblöcke du pro Woche wirklich schaffst. Die Vorlage geht von 7 aus. Hast du im letzten Semester Regeln verbessert, übernimm sie, aber keine alten Modulnummern, Themenkürzel oder Termine.
+**Was du tust:** Lege fest, wie viele Lernblöcke du pro Woche wirklich schaffst. Die Vorlage geht von 7 aus. Hast du im letzten Semester Regeln verbessert, übernimm sie, aber keine alten Modulnummern, Themenkürzel oder Termine. Nach einer Übernahme liegen deine alten Regeln in `_archiv/uebernahme_<Datum>/alte_regeln/`.
 
 **Satz für den Agenten:**
 > Ich habe `<ZAHL>` Lernblöcke pro Woche. Vergleiche `GEMINI.md` und `kommandos/` mit dem Regelwerk in `<ORDNER LETZTES SEMESTER>`, zeig mir die Unterschiede und schlag mir einen Wochenplan vor. Ändere noch nichts.

@@ -1,7 +1,7 @@
 # Kommando `Neue Klausur [<Modul>] [Thema oder Mix]`
 
 > Gilt zusätzlich zu `GEMINI.md`. Nur lesen, wenn das Kommando aufgerufen wird.
-> Vorher zusätzlich lesen: `kommandos/dateiformate.md`, `kommandos/wochenplan.md`, `kommandos/zielprofile.md`
+> Vorher zusätzlich lesen: `kommandos/fachregeln_<Modulnummer>.md` (falls vorhanden), `kommandos/dateiformate.md`, `kommandos/wochenplan.md`, `kommandos/zielprofile.md`
 
 1. Lies `fehlerlog.md` und `themen_status.md` im Modulordner.
 2. **Freischalt-Regel:** In eine Klausur kommen nur **freigegebene** Teilthemen. Maßgeblich ist `<Modulordner>/01_status/lernblock_log.md`, Spalte `Frei = ja`. Frei wird ein Teilthema auf genau zwei Wegen:
@@ -18,11 +18,18 @@
    - Solange der Modulschnitt `< 40 %` liegt: Fokus auf **2–3 Schwerpunkte + 1 kurzes Wiederholungsthema** statt zu vieler Baustellen gleichzeitig.
 4. Lege `<Modulordner>/02_klausuren/YYYY-MM-DD_KXX_<Kurzthema>/` an, verifiziere alle Lösungen per Python/`sql_check.py`, schreibe `aufgaben.md` (mit `machen_am: YYYY-MM-DD`) und `loesung.md`.
 5. Baue das PDF: `.venv/bin/python 00_tools/build_tablet_pdf.py <Klausurordner>`.
-6. Aktualisiere das Dashboard (`.venv/bin/python 00_tools/build_dashboard.py`; falls `PERSOENLICH.md` konfiguriert ist: zusätzlich Drive-/RemNote-Sync) und committe in Git.
+6. Aktualisiere das Dashboard (`.venv/bin/python 00_tools/build_dashboard.py`) und die eingeschalteten Werkzeuge (`GEMINI.md`, Abschnitt „Werkzeuge“) und committe in Git.
 7. Nenne nur Ordner, Punktzahl, Durchführungsdatum und Themenmix (**keine Lösungsinhalte im Chat**).
 
-## Modul-Reihenfolge (ohne Modulangabe)
+## Standort-Test (einmalig, ca. 5 Wochen vor der ersten Klausur)
 
+**Zweck:** ehrlicher Stand vor dem Prüfpunkt. Je Modul 1 **nicht gesperrte** Altklausur, inhaltlich unverändert, über **alle** Themen. Das ist die einzige planmäßige Ausnahme von der Freischalt-Regel. Sie ersetzt die normalen Klausuren dieser Woche.
+1. Vorlage mit mir abstimmen: am besten eine, die ich noch nicht kenne. Bis zum Test nichts daraus in Blättern verwenden oder im Chat nennen.
+2. Bauen wie eine normale Klausur (laufende `KXX`, echte Dauer und Punkte, Titel mit „Standort-Test“). Aufgaben, Punkte und Themenmix nicht anpassen.
+3. Auswerten wie immer (`klausur_log.md`, Prognose, Klausurteile getrennt). Themen, die ich noch nie geübt habe, kommen **nicht** ins `fehlerlog.md` und bekommen keine Nacharbeit.
+4. Die gesperrten Generalproben bleiben gesperrt.
+
+## Modul-Reihenfolge (ohne Modulangabe)
 
 Gebe ich bei `Neue Klausur` kein Modul an:
 1. Führe `.venv/bin/python 00_tools/stats.py` aus.

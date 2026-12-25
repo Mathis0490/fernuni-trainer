@@ -4,6 +4,7 @@
 > Vorher zusätzlich lesen: `00_semesterstart/START.md`
 
 Geführter Aufbau eines neuen Semesters nach `00_semesterstart/START.md`.
+0. Ist `werkzeuge` in `semester_config.json` noch `null`, zuerst die Pflichtfragen aus `kommandos/werkzeuge.md` stellen.
 1. Stehen in `semester_config.json` noch `MOD1` / `MOD2`, beginne mit Schritt 1 (`Semester einrichten`).
 2. Lies sonst `<Modul>/00_start/checkliste.md` aller Module und suche den frühesten Schritt mit einem offenen Kästchen.
 3. Nenne mir **genau einen** nächsten Schritt: was ich tue, was du übernimmst und wann er fertig ist.
@@ -20,5 +21,5 @@ Alle Tabellen liegen in `<Modul>/00_start/`.
   - Summen und Anteile per Python nachrechnen. Die gezählten Punkte müssen je Klausur den Punkten laut Klausur entsprechen, sonst die Abweichung nennen.
   - Fundstellen im Skript nachschlagen und nie schätzen. Unlesbare Stellen melden.
 - **`Statistik Einsendearbeiten <Modul>`:** Aufgaben in `einsendearbeiten.md` eintragen und mit den nicht gesperrten Altklausuren vergleichen (`direkt` / `indirekt` / `keiner`). Benotete Einsendearbeiten vor meiner Abgabe nicht lösen und keine Lösungshinweise geben.
-- **`Themenliste bauen <Modul>`:** `01_status/themen_status.md` aus Statistik und Inhaltsverzeichnis der Skripte füllen. Spalten der vorhandenen Tabelle beibehalten, Beispielzeile ersetzen, alle Themen auf `offen`, `Zuletzt geübt = -`. Auch nie geprüfte Themen aufnehmen. Lernreihenfolge nach Anteil vorschlagen, Voraussetzungen zuerst, und nach meiner Zustimmung in die Zeile `Lernreihenfolge:` eintragen.
+- **`Themenliste bauen <Modul>`:** `01_status/themen_status.md` aus Statistik und Inhaltsverzeichnis der Skripte füllen. Spalten der vorhandenen Tabelle beibehalten, Beispielzeile ersetzen, alle Themen auf `offen`, `Zuletzt geübt = -`. Auch nie geprüfte Themen aufnehmen. Lernreihenfolge mit `00_tools/reihenfolge.py --zeile` vorschlagen (Voraussetzungen vorher in `semester_config.json` eintragen) und nach meiner Zustimmung in die Zeile `Lernreihenfolge:` eintragen.
 - **`Gelesen <Modul> <Kapitel oder Seiten>`:** In `gelesen.md` eintragen und drei kurze Fragen zum Kapitel stellen, die ich ohne Skript beantworte. Ergebnis eintragen (z. B. `2/3`). Ist ein Thema vollständig gelesen, frage mich, ob du `Erarbeitet` (`kommandos/erarbeitet.md`) dafür ausführen sollst.

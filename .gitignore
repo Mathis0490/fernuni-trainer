@@ -77,4 +77,4 @@ data/
 PERSOENLICH.md
 
 # Generierter Git-Verlauf-Cache für das Dashboard
-00_tools/dashboard/git_history.json
+00_tools/dashboard/git_history*.json
